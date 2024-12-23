@@ -10,7 +10,7 @@ app.use(cors());
 
 // <--------------------------------------------MongoDB Connect ----------------------------------------------------->
 
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const uri = `mongodb+srv://${process.env.MONGODB_USER}:${process.env.MONGODB_PASS}@cluster0.cjt8m.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
 const client = new MongoClient(uri, {
@@ -33,8 +33,32 @@ async function run() {
       const quires = req.body;
       const result = await recommendationCollection.insertOne(quires);
       res.send(result);
-      console.log(quires);
+      // console.log(quires);
     });
+
+    // ---------------------------------------Find All Quires in DB--------------------------------------------------
+    app.get("/all-quires", async (req, res) => {
+      const result = await recommendationCollection.find().toArray();
+      res.send(result);
+    });
+
+    // -----------------------------------------Find Specific quires by ID -----------------------------------------------
+    app.get("/all-quires/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await recommendationCollection.findOne(query);
+      res.send(result);
+    });
+
+    // --------------------------------------Get the Quires Who Add the Quires (By Email)------------------------------------
+    app.get("/my-quires/:email", async (req, res) => {
+      const email = req.query.email;
+      const query = { email };
+      const result = await recommendationCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    // ----------------------------------Update the Quires by specific ID using (PUT method)-----------------------------------
 
     await client.db("admin").command({ ping: 1 });
     console.log(
