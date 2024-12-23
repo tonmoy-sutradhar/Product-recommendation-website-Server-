@@ -59,6 +59,27 @@ async function run() {
     });
 
     // ----------------------------------Update the Quires by specific ID using (PUT method)-----------------------------------
+    app.put("/all-quires/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const update = req.body;
+      const quiresUpdate = {
+        $set: {
+          productName: update.productName,
+          productBrand: update.productBrand,
+          productImgUrl: update.productImgUrl,
+          queryTitle: update.queryTitle,
+          boycottReason: update.boycottReason,
+        },
+      };
+      const result = await recommendationCollection.updateOne(
+        filter,
+        quiresUpdate,
+        options
+      );
+      res.send(result);
+    });
 
     await client.db("admin").command({ ping: 1 });
     console.log(
