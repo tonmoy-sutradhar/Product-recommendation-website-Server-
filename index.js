@@ -24,21 +24,24 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     await client.connect();
-    const recommendationCollection = client
+    const quiresCollection = client
       .db("Recommendation-queries")
       .collection("queries");
+    const recommendedCollection = client
+      .db("Recommendation-queries")
+      .collection("recommended");
 
     // 1.-------------------------------------- Add the queries -------------------------------------------------
     app.post("/add-quires", async (req, res) => {
       const quires = req.body;
-      const result = await recommendationCollection.insertOne(quires);
+      const result = await quiresCollection.insertOne(quires);
       res.send(result);
       // console.log(quires);
     });
 
     // ---------------------------------------Find All Quires in DB--------------------------------------------------
     app.get("/all-quires", async (req, res) => {
-      const result = await recommendationCollection.find().toArray();
+      const result = await quiresCollection.find().toArray();
       res.send(result);
     });
 
@@ -46,7 +49,7 @@ async function run() {
     app.get("/all-quires/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
-      const result = await recommendationCollection.findOne(query);
+      const result = await quiresCollection.findOne(query);
       res.send(result);
     });
 
@@ -54,7 +57,7 @@ async function run() {
     app.get("/my-quires/:email", async (req, res) => {
       const email = req.query.email;
       const query = { email };
-      const result = await recommendationCollection.find(query).toArray();
+      const result = await quiresCollection.find(query).toArray();
       res.send(result);
     });
 
@@ -73,7 +76,7 @@ async function run() {
           boycottReason: update.boycottReason,
         },
       };
-      const result = await recommendationCollection.updateOne(
+      const result = await quiresCollection.updateOne(
         filter,
         quiresUpdate,
         options
@@ -85,7 +88,14 @@ async function run() {
     app.delete("/quires-delete/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
-      const result = await recommendationCollection.deleteOne(query);
+      const result = await quiresCollection.deleteOne(query);
+      res.send(result);
+    });
+
+    // --------------------------------------------Add Recommended by Recommender -----------------------------------------
+    app.post("/add-recommended", async (req, res) => {
+      const data = req.body;
+      const result = await recommendedCollection.insertOne(data);
       res.send(result);
     });
 
