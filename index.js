@@ -92,6 +92,14 @@ async function run() {
       res.send(result);
     });
 
+    // ##############################################--(Recommended Section)--###############################################
+
+    // --------------------------------------------GET All Recommended-----------------------------------------------------
+    app.get("/all-recommended", async (req, res) => {
+      const result = await recommendedCollection.find().toArray();
+      res.send(result);
+    });
+
     // --------------------------------------------Add Recommended by Recommender -----------------------------------------
     app.post("/add-recommended", async (req, res) => {
       const data = req.body;
