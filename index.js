@@ -100,6 +100,15 @@ async function run() {
       res.send(result);
     });
 
+    // --------------------------------------------GET Specific Recommended by Email-----------------------------------------------------
+    app.get("/all-recommended/:email", async (req, res) => {
+      // params er por j email address dao hoi oita DB email
+      const email = req.params.uEmail;
+      const query = { email };
+      const result = await recommendedCollection.find(query).toArray();
+      res.send(result);
+    });
+
     // --------------------------------------------Add Recommended by Recommender -----------------------------------------
     app.post("/add-recommended", async (req, res) => {
       const data = req.body;
