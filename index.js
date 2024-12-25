@@ -41,7 +41,14 @@ async function run() {
 
     // ---------------------------------------Find All Quires in DB--------------------------------------------------
     app.get("/all-quires", async (req, res) => {
-      const result = await quiresCollection.find().toArray();
+      const search = req.query.search || "";
+      let query = {
+        productName: {
+          $regex: search,
+          $options: "i",
+        },
+      };
+      const result = await quiresCollection.find(query).toArray();
       res.send(result);
     });
 
