@@ -62,8 +62,9 @@ async function run() {
 
     // --------------------------------------Get the Quires Who Add the Quires (By Email)------------------------------------
     app.get("/my-quires/:email", async (req, res) => {
-      const email = req.query.email;
-      const query = { email };
+      const email = req.params.email;
+      // "recommendInfo.recommendEmail":
+      const query = { "recommendInfo.recommendEmail": email };
       const result = await quiresCollection.find(query).toArray();
       res.send(result);
     });
@@ -109,17 +110,37 @@ async function run() {
 
     // --------------------------------------------GET Specific Recommended by Email-----------------------------------------------------
     app.get("/all-recommended/:email", async (req, res) => {
-      // params er por j email address dao hoi oita DB email
-      const email = req.params.uEmail;
+      const email = req.params.email;
+      if (!email) {
+        return res.status(400).send({ error: "Email is required" });
+      }
       const query = { email };
       const result = await recommendedCollection.find(query).toArray();
       res.send(result);
     });
 
+    // app.get("/all-recommended/:email", async (req, res) => {
+    //   // params er por j email address dao hoi oita DB email
+    //   const email = req.params.email;
+    //   const query = { email };
+    //   const result = await recommendedCollection.find(query).toArray();
+    //   res.send(result);
+    // });
+
     // --------------------------------------------Add Recommended by Recommender -----------------------------------------
     app.post("/add-recommended", async (req, res) => {
       const data = req.body;
       const result = await recommendedCollection.insertOne(data);
+
+      // Increase recommend count in  RecommendCollection
+      const filter = { _id: new ObjectId(data.queryId) };
+      const update = {
+        $inc: { recommendationCount: 1 },
+      };
+      const updateRecommendCount = await quiresCollection.updateOne(
+        filter,
+        update
+      );
       res.send(result);
     });
 
