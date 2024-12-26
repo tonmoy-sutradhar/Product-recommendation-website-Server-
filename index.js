@@ -3,10 +3,18 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const port = process.env.PORT || 7000;
+var jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
 
 // Middleware
+const corsOptions = {
+  origin: "http://localhost:5173",
+  credentials: true,
+  optionalSuccessStatus: 200,
+};
+app.use(cors(corsOptions));
 app.use(express.json());
-app.use(cors());
+app.use(cookieParser());
 
 // <--------------------------------------------MongoDB Connect ----------------------------------------------------->
 
@@ -30,6 +38,34 @@ async function run() {
     const recommendedCollection = client
       .db("Recommendation-queries")
       .collection("recommended");
+
+    //------------------------------JsonWebToken--------------------------------------------------------
+    //-----------Create Token
+    app.post("/jwt", async (req, res) => {
+      const email = req.body;
+
+      const token = jwt.sign(email, process.env.SECRETE_KEY, {
+        expiresIn: "10h",
+      });
+      res
+        .cookie("token", token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+        })
+        .status(200)
+        .send({ success: true });
+      console.log(token);
+    });
+
+    //-----------Logout (Clear cookie from browser)
+    app.get("/logout", async (req, res) => {
+      res.clearCookie("token", {
+        maxAge: 0,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      });
+    });
 
     // 1.-------------------------------------- Add the queries -------------------------------------------------
     app.post("/add-quires", async (req, res) => {
