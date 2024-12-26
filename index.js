@@ -8,7 +8,11 @@ const cookieParser = require("cookie-parser");
 
 // Middleware
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: [
+    "http://localhost:5173",
+    "https://product-recommendation-s-a2da4.web.app",
+    "https://product-recommendation-s-a2da4.firebaseapp.com",
+  ],
   credentials: true,
   optionalSuccessStatus: 200,
 };
@@ -29,6 +33,23 @@ const client = new MongoClient(uri, {
   },
 });
 
+// ----------------------------------------Verify Token-----------------------------------------------------
+const verifyToken = async (req, res, next) => {
+  const token = req.cookies?.token;
+  if (!token) return res.status(401).send({ message: "Unauthorize Access." });
+  jwt.verify(token, process.env.SECRETE_KEY, (err, decoded) => {
+    if (err) {
+      return res.status(401).send({ message: "Unauthorize Access." });
+    }
+
+    // ekhane user ta new create , age theke chilo na
+    req.user = decoded;
+  });
+  // console.log(token);
+
+  next();
+};
+
 async function run() {
   try {
     // await client.connect();
@@ -39,8 +60,9 @@ async function run() {
       .db("Recommendation-queries")
       .collection("recommended");
 
-    //------------------------------JsonWebToken--------------------------------------------------------
-    //-----------Create Token
+    //------------------------------------------JsonWebToken------------------------------------------------
+
+    //------------------------------------------Create Token------------------------------------------------
     app.post("/jwt", async (req, res) => {
       const email = req.body;
 
@@ -55,10 +77,10 @@ async function run() {
         })
         .status(200)
         .send({ success: true });
-      console.log(token);
+      // console.log(token);
     });
 
-    //-----------Logout (Clear cookie from browser)
+    //-----------------------------------Logout (Clear cookie from browser)-----------------------------------
     app.get("/logout", async (req, res) => {
       res.clearCookie("token", {
         maxAge: 0,
@@ -66,6 +88,8 @@ async function run() {
         sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
       });
     });
+
+    //------------------------------------------JsonWebToken(Finish)------------------------------------------------
 
     // 1.-------------------------------------- Add the queries -------------------------------------------------
     app.post("/add-quires", async (req, res) => {
@@ -188,7 +212,7 @@ async function run() {
       res.send(result);
     });
 
-    // await client.db("admin").command({ ping: 1 });
+    await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
