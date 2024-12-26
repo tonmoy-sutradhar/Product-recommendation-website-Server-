@@ -122,6 +122,14 @@ async function run() {
     // --------------------------------------------Add Recommended by Recommender -----------------------------------------
     app.post("/add-recommended", async (req, res) => {
       const data = req.body;
+      // if a user already recommend in this Query ----->>
+      const query = { email: data.email, queryId: data.queryId };
+      const alreadyExist = await recommendedCollection.findOne(query);
+      if (alreadyExist) {
+        return res.status(400).send("You have already recommend on this query");
+      }
+      console.log("Already exist --> ", alreadyExist);
+
       const result = await recommendedCollection.insertOne(data);
 
       // Increase recommend count in  RecommendCollection
